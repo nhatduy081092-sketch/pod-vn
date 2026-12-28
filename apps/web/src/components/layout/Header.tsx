@@ -55,6 +55,7 @@ export function Header({ brandName, logoUrl, categories, hotline, industries = [
   }, [open]);
 
   return (
+    <>
     <header className="sticky top-0 z-40 border-b border-ink/10 bg-white/95 backdrop-blur">
       <div className="container-site flex h-12 items-center gap-2 md:h-16 md:gap-4">
         <button type="button" onClick={() => setOpen(true)} className="-ml-1 p-1 text-ink/80 lg:hidden" aria-label="Mở menu">
@@ -220,8 +221,10 @@ export function Header({ brandName, logoUrl, categories, hotline, industries = [
           </div>
         </div>
       </nav>
+    </header>
 
-      {/* Drawer mobile */}
+      {/* Drawer mobile – nằm NGOÀI <header>: backdrop-blur của header tạo khung chứa cho phần tử fixed,
+          để bên trong thì "fixed inset-0" chỉ cao bằng header (48px) và menu không mở được */}
       <div className={`fixed inset-0 z-50 lg:hidden ${open ? "" : "pointer-events-none"}`} aria-hidden={!open}>
         <div className={`absolute inset-0 bg-black/40 transition-opacity ${open ? "opacity-100" : "opacity-0"}`} onClick={() => setOpen(false)} />
         <aside
@@ -303,6 +306,6 @@ export function Header({ brandName, logoUrl, categories, hotline, industries = [
           </nav>
         </aside>
       </div>
-    </header>
+    </>
   );
 }
