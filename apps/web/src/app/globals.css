@@ -411,3 +411,22 @@ html.reveal-on [data-reveal="rise"].is-in .card-cover { animation: cover-off 0.9
   .atc { transition: none; }
   .atc__ball.is-popping { animation: none; }
 }
+
+/* Nội dung bài Cẩm nang (HTML đã lọc ở API) */
+.article { font-size: 17px; line-height: 1.75; overflow-wrap: anywhere; }
+.article > * + * { margin-top: 1.1em; }
+.article h2 { margin-top: 1.9em; font-size: clamp(22px, 2.4vw, 28px); font-weight: 700; line-height: 1.3; letter-spacing: -0.01em; }
+.article h3, .article h4 { margin-top: 1.5em; font-size: 19px; font-weight: 700; line-height: 1.4; }
+.article ul, .article ol { padding-left: 1.4em; }
+.article ul { list-style: disc; }
+.article ol { list-style: decimal; }
+.article li + li { margin-top: 0.4em; }
+.article li::marker { color: #b8430a; }
+.article a { color: #b8430a; text-decoration: underline; text-underline-offset: 3px; }
+.article table { display: block; overflow-x: auto; border-collapse: collapse; font-size: 15px; overflow-wrap: normal; }
+.article th, .article td { min-width: 130px; border: 1px solid #e5e0da; padding: 10px 14px; text-align: left; vertical-align: top; }
+.article th { background: #f7f4f0; font-weight: 600; }
+.article blockquote { background: #f7f4f0; border-radius: 12px; padding: 16px 20px; }
+.article figure { margin-block: 1.8em; }
+.article img { width: 100%; height: auto; border-radius: 12px; }
+.article figcaption { margin-top: 8px; font-size: 14px; color: #6b635d; }

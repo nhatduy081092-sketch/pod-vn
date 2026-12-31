@@ -599,3 +599,79 @@ model GroupMember {
 
   @@index([groupId, createdAt])
 }
+
+/// Bài viết mục Cẩm nang (/cam-nang/<slug>). html đã lọc theo danh sách thẻ cho phép (lib/article-html.ts)
+model Post {
+  id          String     @id @default(cuid())
+  slug        String     @unique
+  title       String
+  seoTitle    String     @default("")
+  description String     @default("")
+  html        String
+  cover       String     @default("")
+  keyword     String     @default("")
+  /// DRAFT | SCHEDULED | PUBLISHED
+  status      String     @default("DRAFT")
+  /// giờ hẹn đăng (SCHEDULED) hoặc giờ đã đăng (PUBLISHED)
+  publishAt   DateTime?
+  /// manual | virava
+  source      String     @default("manual")
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+  job         ViravaJob?
+
+  @@index([status, publishAt])
+}
+
+/// Một chủ đề trong hàng đợi viết bài = tối đa một lần gửi Virava tính tiền
+model ViravaJob {
+  id             String    @id @default(cuid())
+  /// số nguyên gửi kèm khi báo đã nhận bài
+  no             Int       @unique @default(autoincrement())
+  keyword        String
+  idea           String
+  notes          String    @default("")
+  /// WAITING (chưa gửi) | SENDING | WRITING | DONE | FAILED
+  status         String    @default("WAITING")
+  sortOrder      Int       @default(0)
+  /// ô lịch đăng; unique = mỗi ô chỉ một bài, kể cả khi API khởi động lại giữa chừng
+  slotAt         DateTime? @unique
+  idempotencyKey String    @unique @default(uuid())
+  /// thân yêu cầu dựng một lần, gửi lại đúng nguyên văn để không bị tính tiền hai lần
+  submitBody     String?
+  remoteId       String?   @unique
+  remoteStatus   String    @default("")
+  maxCredit      Int       @default(0)
+  chargedCredit  Int       @default(0)
+  attempts       Int       @default(0)
+  nextAt         DateTime?
+  sentAt         DateTime?
+  error          String    @default("")
+  /// lý do giữ bài lại chờ người duyệt
+  holds          String[]  @default([])
+  resultId       String?
+  acked          Boolean   @default(false)
+  post           Post?     @relation(fields: [postId], references: [id], onDelete: SetNull)
+  postId         String?   @unique
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@index([status, nextAt])
+}
+
+/// Kết nối Virava (một dòng id = "default"). Khoá kết nối luôn ở dạng đã mã hoá
+model ViravaSite {
+  id             String    @id @default("default")
+  installId      String    @default(uuid())
+  siteKey        String?
+  keyVersion     Int       @default(0)
+  secretSealed   String?
+  connectedAt    DateTime?
+  /// phiên kết nối đang chờ xác minh tên miền (hết hạn sau 10 phút)
+  pending        Json?
+  profileHash    String    @default("")
+  profileVersion Int       @default(0)
+  /// ViravaConfig trong @pod/shared
+  config         Json      @default("{}")
+  updatedAt      DateTime  @updatedAt
+}

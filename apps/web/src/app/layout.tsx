@@ -3,7 +3,7 @@ import { Be_Vietnam_Pro } from "next/font/google";
 import "./globals.css";
 import { CartProvider } from "@/lib/cart";
 import { QuoteListProvider } from "@/lib/quote-list";
-import { getCategories, getNotices, getPages, getSettings } from "@/lib/api";
+import { getCategories, getNotices, getPages, getPosts, getSettings } from "@/lib/api";
 import { SITE_URL } from "@/lib/config";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
@@ -45,7 +45,7 @@ export const viewport: Viewport = {
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const [settings, categories, pages, notices] = await Promise.all([getSettings(), getCategories(), getPages(), getNotices()]);
+  const [settings, categories, pages, notices, posts] = await Promise.all([getSettings(), getCategories(), getPages(), getNotices(), getPosts(1, 1)]);
   // chiến dịch theo dịp đang chạy (gần nhất) -> thanh thông báo + mục nổi bật trên menu
   const campaign = liveCampaigns(settings.campaigns)[0] ?? null;
   return (
@@ -72,7 +72,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             campaign={campaign ? { slug: campaign.slug, name: campaign.name, accent: campaign.accent } : null}
           />
           <main className="min-h-[60vh]">{children}</main>
-          <Footer brand={settings.brand} categories={categories} pages={pages} />
+          <Footer brand={settings.brand} categories={categories} pages={pages} hasPosts={posts.total > 0} />
           <FloatingContact zalo={settings.brand.zalo} hotline={settings.brand.hotline} messengerUrl={settings.brand.messengerUrl} />
         </QuoteListProvider>
         </CartProvider>

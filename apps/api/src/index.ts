@@ -15,6 +15,8 @@ import { accountRoutes } from "./routes/account";
 import { sellerRoutes } from "./routes/seller";
 import { v1Routes } from "./routes/v1";
 import { groupRoutes } from "./routes/groups";
+import { postAdminRoutes, postPublicRoutes, viravaInboundRoutes } from "./routes/posts";
+import { startPostScheduler } from "./virava/jobs";
 import { backfillSearchText } from "./lib/search";
 import { ensureEverydayColors, ensureStarterCatalog } from "./lib/starter-catalog";
 import { applySettingsUpdates } from "./lib/settings-updates";
@@ -75,10 +77,13 @@ app.get("/api/health", health);
 app.route("/api", publicRoutes);
 app.route("/api", checkoutRoutes);
 app.route("/api", groupRoutes);
+app.route("/api", postPublicRoutes);
 app.route("/api/account", accountRoutes);
 app.route("/api/seller", sellerRoutes);
 app.route("/api/v1", v1Routes);
 app.route("/api/admin", adminRoutes);
+app.route("/api/admin", postAdminRoutes);
+app.route("/wp-json/zsw/v1", viravaInboundRoutes);
 
 app.notFound((c) => c.json({ error: "Không tìm thấy endpoint" }, 404));
 
@@ -105,6 +110,7 @@ const server = serve({ fetch: app.fetch, port: env.port, hostname: process.env.A
     .catch((e) => console.warn("[starter] tạo YALA Everyday lỗi:", (e as Error).message));
   applySettingsUpdates().catch((e) => console.warn("[settings] cập nhật lỗi:", (e as Error).message));
   ensureOemCatalog().catch((e) => console.warn("[oem] đồng bộ lần đầu lỗi:", (e as Error).message));
+  startPostScheduler();
 });
 
 // Tắt êm khi Docker/PM2 dừng container: ngừng nhận request, đóng kết nối DB

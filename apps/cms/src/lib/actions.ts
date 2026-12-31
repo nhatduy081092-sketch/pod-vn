@@ -8,6 +8,9 @@ import type {
   NoticeInput,
   LandingSettings,
   PageUpsertInput,
+  PostUpsertInput,
+  ViravaConfig,
+  ViravaTopicInput,
   PrintAreaInput,
   ProductPriceBulkInput,
   ProductUpsertInput,
@@ -280,6 +283,41 @@ export async function saveHelpAction(id: string | null, data: HelpArticleInput) 
 }
 export async function deleteHelpAction(id: string) {
   return run(() => adminFetch(`/help/${id}`, { method: "DELETE" }).then(() => undefined), ["/help"]);
+}
+
+/* ---------- Bài viết ---------- */
+export async function savePostAction(id: string | null, data: PostUpsertInput) {
+  return run(async () => {
+    const r = await adminFetch<{ id: string }>(id ? `/posts/${id}` : "/posts", { method: id ? "PUT" : "POST", body: JSON.stringify(data) });
+    return { id: r.id };
+  }, ["/posts"]);
+}
+export async function deletePostAction(id: string) {
+  return run(() => adminFetch(`/posts/${id}`, { method: "DELETE" }).then(() => undefined), ["/posts"]);
+}
+
+/* ---------- Virava ---------- */
+const virava = (path: string, method: string, body?: unknown) =>
+  run(() => adminFetch(`/virava${path}`, { method, ...(body === undefined ? {} : { body: JSON.stringify(body) }) }).then(() => undefined), ["/virava"], false);
+/** `terms` phải do chủ shop tự tick */
+export async function connectViravaAction(terms: boolean) {
+  return virava("/connect", "POST", { terms });
+}
+export async function disconnectViravaAction() {
+  return virava("/disconnect", "POST");
+}
+export async function saveViravaConfigAction(cfg: ViravaConfig) {
+  return virava("/config", "PUT", cfg);
+}
+export async function addViravaTopicAction(t: ViravaTopicInput) {
+  return virava("/topics", "POST", [t]);
+}
+export async function addStarterTopicsAction() {
+  return virava("/topics/starter", "POST");
+}
+export async function viravaTopicAction(id: string, what: "write" | "retry" | "cancel" | "delete") {
+  const key = encodeURIComponent(id);
+  return what === "delete" ? virava(`/topics/${key}`, "DELETE") : virava(`/topics/${key}/${what}`, "POST");
 }
 
 /* ---------- Lead ---------- */

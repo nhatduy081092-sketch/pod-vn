@@ -34,6 +34,8 @@ const nextConfig: NextConfig = {
       { source: "/api/:path*", destination: `${api}/api/:path*` },
       { source: "/mock/:path*", destination: `${api}/mock/:path*` },
       { source: "/uploads/:path*", destination: `${api}/uploads/:path*` },
+      // Virava xác minh tên miền và báo bài xong qua đường dẫn cố định này
+      { source: "/wp-json/zsw/v1/:path*", destination: `${api}/wp-json/zsw/v1/:path*` },
     ];
   },
   async headers() {

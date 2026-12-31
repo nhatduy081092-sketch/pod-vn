@@ -106,3 +106,14 @@ export const getHelpArticle = (slug: string) =>
   get<{ slug: string; category: string; title: string; content: string; updatedAt: string; related: { slug: string; title: string }[] }>(`/help/${encodeURIComponent(slug)}`, {
     allow404: true,
   });
+
+/* ---------- Cẩm nang ---------- */
+export type PostCard = { slug: string; title: string; description: string; cover: string; publishAt: string; updatedAt: string };
+export async function getPosts(page = 1, pageSize = 12): Promise<Paged<PostCard>> {
+  try {
+    return (await get<Paged<PostCard>>(`/posts?page=${page}&pageSize=${pageSize}`))!;
+  } catch {
+    return { items: [], total: 0, page, pageSize };
+  }
+}
+export const getPost = (slug: string) => get<PostCard & { seoTitle: string; html: string; keyword: string; more: PostCard[] }>(`/posts/${encodeURIComponent(slug)}`, { allow404: true });

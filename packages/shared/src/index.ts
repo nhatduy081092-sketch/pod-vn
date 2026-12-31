@@ -27,3 +27,4 @@ export * from "./segments";
 export * from "./seo-pages";
 export * from "./merch-pages";
 export * from "./attribution";
+export * from "./posts";

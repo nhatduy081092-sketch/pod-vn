@@ -38,6 +38,8 @@ const GROUPS: { title: string; items: { href: string; label: string }[] }[] = [
     title: "Website",
     items: [
       { href: "/settings", label: "Nội dung & vận chuyển" },
+      { href: "/posts", label: "Bài viết" },
+      { href: "/virava", label: "Viết bài tự động" },
       { href: "/pages", label: "Trang nội dung" },
       { href: "/testimonials", label: "Đánh giá" },
       { href: "/notices", label: "Thông báo" },

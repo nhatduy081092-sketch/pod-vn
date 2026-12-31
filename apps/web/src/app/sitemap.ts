@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { getCategories, getHelp, getPages, getProducts, getSettings } from "@/lib/api";
+import { getCategories, getHelp, getPages, getPosts, getProducts, getSettings } from "@/lib/api";
 import { DESIGN_COLLECTIONS, DESIGN_HUBS, MERCH_PAGES, SEGMENTS } from "@pod/shared";
 import { TOOL_LINKS } from "@/components/seo/ToolLinks";
 import { SITE_URL } from "@/lib/config";
@@ -7,7 +7,7 @@ import { SITE_URL } from "@/lib/config";
 export const revalidate = 3600;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [cats, products, pages, help, settings] = await Promise.all([getCategories(), allProducts(), getPages(), getHelp(), getSettings()]);
+  const [cats, products, pages, help, settings, posts] = await Promise.all([getCategories(), allProducts(), getPages(), getHelp(), getSettings(), allPosts()]);
   return [
     { url: SITE_URL, changeFrequency: "daily", priority: 1 },
     { url: `${SITE_URL}/san-pham`, changeFrequency: "daily", priority: 0.8 },
@@ -27,6 +27,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...pages.map((p) => ({ url: `${SITE_URL}/trang/${p.slug}`, changeFrequency: "monthly" as const, priority: 0.3 })),
     { url: `${SITE_URL}/ho-tro`, changeFrequency: "weekly", priority: 0.4 },
     ...help.items.map((a) => ({ url: `${SITE_URL}/ho-tro/${a.slug}`, lastModified: a.updatedAt, changeFrequency: "monthly" as const, priority: 0.3 })),
+    ...(posts.length ? [{ url: `${SITE_URL}/cam-nang`, changeFrequency: "weekly" as const, priority: 0.6 }] : []),
+    ...posts.map((p) => ({ url: `${SITE_URL}/cam-nang/${p.slug}`, lastModified: p.updatedAt, changeFrequency: "monthly" as const, priority: 0.6 })),
     ...products.map((p) => ({ url: `${SITE_URL}/san-pham/${p.slug}`, changeFrequency: "weekly" as const, priority: 0.6 })),
   ];
 }
@@ -38,4 +40,11 @@ async function allProducts() {
   const pages = Math.min(Math.ceil(first.total / 100), 50);
   const rest = await Promise.all(Array.from({ length: pages - 1 }, (_, i) => getProducts({ pageSize: "100", page: String(i + 2) }).catch(() => null)));
   return [first, ...rest].flatMap((r) => r?.items ?? []);
+}
+
+async function allPosts() {
+  const first = await getPosts(1, 100);
+  const pages = Math.min(Math.ceil(first.total / 100), 20);
+  const rest = await Promise.all(Array.from({ length: Math.max(0, pages - 1) }, (_, i) => getPosts(i + 2, 100)));
+  return [first, ...rest].flatMap((r) => r.items);
 }

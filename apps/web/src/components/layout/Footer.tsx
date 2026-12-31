@@ -10,9 +10,11 @@ type Props = {
   brand: LandingSettings["brand"];
   categories: { name: string; slug: string }[];
   pages: { slug: string; title: string; showInFooter: boolean }[];
+  /** chỉ hiện lối vào Cẩm nang khi đã có bài đăng */
+  hasPosts?: boolean;
 };
 
-export function Footer({ brand, categories, pages }: Props) {
+export function Footer({ brand, categories, pages, hasPosts }: Props) {
   return (
     <footer className="bg-ink pb-24 pt-12 text-white/75 md:pb-12 md:pt-16">
       <div className="container-site grid gap-8 md:grid-cols-4">
@@ -63,6 +65,13 @@ export function Footer({ brand, categories, pages }: Props) {
                 Trung tâm hỗ trợ
               </Link>
             </li>
+            {hasPosts && (
+              <li>
+                <Link href="/cam-nang" className="hover:text-brand">
+                  Cẩm nang
+                </Link>
+              </li>
+            )}
             <li>
               <Link href="/thong-bao" className="hover:text-brand">
                 Thông báo
