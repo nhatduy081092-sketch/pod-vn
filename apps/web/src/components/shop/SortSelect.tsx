@@ -14,7 +14,7 @@ export function SortSelect({ value }: { value: string }) {
   const pathname = usePathname();
   const sp = useSearchParams();
   return (
-    <label className="flex items-center gap-2 text-base">
+    <label className="flex min-w-0 items-center gap-2 text-base">
       <span className="hidden text-ink/80 sm:inline">Sắp xếp</span>
       <select
         value={value}
@@ -26,7 +26,7 @@ export function SortSelect({ value }: { value: string }) {
           const str = qs.toString();
           router.push(str ? `${pathname}?${str}` : pathname);
         }}
-        className="h-11 rounded-md bg-surface px-3 text-[15px] font-semibold"
+        className="h-11 min-w-0 text-ellipsis rounded-md bg-surface px-3 text-[15px] font-semibold"
         aria-label="Sắp xếp sản phẩm"
       >
         {SORTS.map((s) => (

@@ -149,11 +149,11 @@ export function ProductListing({ basePath, data, params, facets, mode }: Props) 
         )}
 
         {/* Thanh công cụ */}
-        <div className="mt-6 flex items-center justify-between gap-2 lg:mt-0">
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-2 min-[360px]:flex-nowrap lg:mt-0">
           <p className="whitespace-nowrap text-base text-ink/80">
             <b className="text-ink">{data.total.toLocaleString("vi-VN")}</b> sản phẩm
           </p>
-          <div className="flex items-center gap-2">
+          <div className="flex min-w-0 items-center gap-2">
             <Suspense>
               <FilterSheet count={activeFilters}>{panel}</FilterSheet>
               <SortSelect value={params.sort ?? ""} />

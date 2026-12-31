@@ -21,7 +21,7 @@ export function FilterSheet({ children, count }: { children: ReactNode; count: n
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="flex h-11 items-center gap-1.5 rounded-md bg-surface px-3.5 text-[15px] font-semibold lg:hidden"
+        className="flex h-11 shrink-0 items-center gap-1.5 rounded-md bg-surface px-3.5 text-[15px] font-semibold lg:hidden"
       >
         <IconFilter className="h-4 w-4" /> Lọc
         {count > 0 && <span className="rounded-md bg-ink px-1.5 text-[13px] font-bold tabular-nums text-white">{count}</span>}
