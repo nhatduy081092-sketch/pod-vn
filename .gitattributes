@@ -1,0 +1,2 @@
+# bản vá thư viện phải giữ xuống dòng kiểu LF, nếu không pnpm trên Linux/Windows áp lệch
+patches/*.patch text eol=lf

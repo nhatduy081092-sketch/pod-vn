@@ -32,6 +32,9 @@
       "esbuild",
       "sharp",
       "unrs-resolver"
-    ]
+    ],
+    "patchedDependencies": {
+      "next@15.5.27": "patches/next@15.5.27.patch"
+    }
   }
 }

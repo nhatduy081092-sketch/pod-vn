@@ -30,6 +30,8 @@ WORKDIR /app
 # ---------- cài dependency (cache theo lockfile) ----------
 FROM base AS deps
 COPY pnpm-lock.yaml pnpm-workspace.yaml package.json ./
+# bản vá thư viện (pnpm patchedDependencies) phải có trước khi cài
+COPY patches ./patches
 COPY apps/web/package.json apps/web/
 COPY apps/cms/package.json apps/cms/
 COPY apps/api/package.json apps/api/
