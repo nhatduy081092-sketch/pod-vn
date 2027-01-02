@@ -1,14 +1,14 @@
 import { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { prisma } from "@pod/db";
-import { nextPostSlot, postUpsertSchema, STARTER_TOPICS, viravaConfigSchema, viravaTopicSchema } from "@pod/shared";
+import { nextPostSlot, postUpsertSchema, STARTER_TOPICS, viravaConfigSchema, viravaTopicSchema, viravaTopupSchema } from "@pod/shared";
 import { z } from "zod";
 import { cleanArticleHtml, plainText } from "../lib/article-html";
 import { requireAdmin, type AdminClaims } from "../lib/auth";
 import { badRequest, conflict, notFound, pageParams } from "../lib/http";
 import { rateLimit } from "../lib/rate-limit";
 import { uniqueSlug } from "../lib/slug";
-import { acceptCode, call, challengeToken, connect, credentials, disconnect, getConfig, homeHost, remoteWallet, siteRow, ViravaError } from "../virava/client";
+import { acceptCode, call, challengeToken, connect, createTopup, credentials, disconnect, getConfig, getTopup, homeHost, remoteWallet, siteRow, ViravaError } from "../virava/client";
 import { advance, budgetFor, claim, monthCredit, onCallback, retry } from "../virava/jobs";
 import { verifyInbound } from "../virava/protocol";
 
@@ -100,6 +100,14 @@ postAdminRoutes.post("/virava/connect", async (c) => {
 postAdminRoutes.post("/virava/disconnect", async (c) => {
   await disconnect();
   return c.json({ ok: true });
+});
+postAdminRoutes.post("/virava/topups", async (c) => {
+  const { amount } = viravaTopupSchema.parse(await c.req.json());
+  return c.json(await createTopup(amount).catch(viravaFail), 201);
+});
+postAdminRoutes.get("/virava/topups/:code", async (c) => {
+  const code = z.string().regex(/^[A-Za-z0-9]{1,40}$/, "Mã đơn nạp không hợp lệ").parse(c.req.param("code"));
+  return c.json(await getTopup(code).catch(viravaFail));
 });
 postAdminRoutes.put("/virava/config", async (c) => {
   const cfg = viravaConfigSchema.parse(await c.req.json());

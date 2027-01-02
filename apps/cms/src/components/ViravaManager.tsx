@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { POST_STATUS_LABEL, viravaConfigSchema, viravaTopicSchema, type PostStatus, type ViravaConfig } from "@pod/shared";
 import { addStarterTopicsAction, addViravaTopicAction, connectViravaAction, disconnectViravaAction, saveViravaConfigAction, viravaTopicAction } from "@/lib/actions";
 import type { ActionResult } from "@/lib/types";
+import { ViravaTopup } from "./ViravaTopup";
 
 type Job = {
   id: string;
@@ -81,35 +82,38 @@ export function ViravaManager({ data }: { data: ViravaOverview }) {
         </p>
       )}
       <div className="grid items-start gap-4 lg:grid-cols-2">
-        <section className="card space-y-3">
-          <h2 className="font-bold">Kết nối</h2>
-          {data.connected ? (
-            <>
-              <p className="text-sm">
-                Đã kết nối Virava. Ví còn <b>{data.available === null ? "không đọc được" : money(data.available)}</b>.
-              </p>
-              <p className="text-sm">
-                Tháng này đã dùng và đang giữ <b>{money(data.monthCredit)}</b>.{data.creditPerPost !== null && <> Mỗi bài tối đa {money(data.creditPerPost)}.</>}
-              </p>
-              {data.block && <p className="rounded bg-brand-light px-3 py-2 text-sm text-brand-deep">Chưa viết được bài mới: {data.block}</p>}
-              <p className="text-sm text-neutral-600">{data.nextSlot ? `Ô lịch kế tiếp: ${when(data.nextSlot)}.${waiting ? "" : " Chưa có chủ đề nào để viết."}` : "Lịch đang tắt."}</p>
-              <button className="btn-ghost" disabled={pending} onClick={() => confirm("Ngắt kết nối Virava? Lịch tự viết sẽ tắt.") && act(disconnectViravaAction, "Đã ngắt kết nối.", () => setCfg({ ...cfg, enabled: false }))}>
-                Ngắt kết nối
-              </button>
-            </>
-          ) : (
-            <>
-              <p className="text-sm text-neutral-700">Kết nối tạo một ví credit cho yala.vn trên Virava. Kết nối không tốn credit; chỉ tính khi viết bài.</p>
-              <label className="flex items-start gap-2 text-sm">
-                <input type="checkbox" checked={terms} onChange={(e) => setTerms(e.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-[#E4570B]" />
-                Tôi đồng ý điều khoản dịch vụ của Virava (WIWI).
-              </label>
-              <button className="btn-primary" disabled={pending || !terms} onClick={() => act(() => connectViravaAction(terms), "Đã kết nối Virava.")}>
-                {pending ? "Đang kết nối…" : "Kết nối Virava"}
-              </button>
-            </>
-          )}
-        </section>
+        <div className="space-y-4">
+          <section className="card space-y-3">
+            <h2 className="font-bold">Kết nối</h2>
+            {data.connected ? (
+              <>
+                <p className="text-sm">
+                  Đã kết nối Virava. Ví còn <b>{data.available === null ? "không đọc được" : money(data.available)}</b>.
+                </p>
+                <p className="text-sm">
+                  Tháng này đã dùng và đang giữ <b>{money(data.monthCredit)}</b>.{data.creditPerPost !== null && <> Mỗi bài tối đa {money(data.creditPerPost)}.</>}
+                </p>
+                {data.block && <p className="rounded bg-brand-light px-3 py-2 text-sm text-brand-deep">Chưa viết được bài mới: {data.block}</p>}
+                <p className="text-sm text-neutral-600">{data.nextSlot ? `Ô lịch kế tiếp: ${when(data.nextSlot)}.${waiting ? "" : " Chưa có chủ đề nào để viết."}` : "Lịch đang tắt."}</p>
+                <button className="btn-ghost" disabled={pending} onClick={() => confirm("Ngắt kết nối Virava? Lịch tự viết sẽ tắt.") && act(disconnectViravaAction, "Đã ngắt kết nối.", () => setCfg({ ...cfg, enabled: false }))}>
+                  Ngắt kết nối
+                </button>
+              </>
+            ) : (
+              <>
+                <p className="text-sm text-neutral-700">Kết nối tạo một ví credit cho yala.vn trên Virava. Kết nối không tốn credit; chỉ tính khi viết bài.</p>
+                <label className="flex items-start gap-2 text-sm">
+                  <input type="checkbox" checked={terms} onChange={(e) => setTerms(e.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-[#E4570B]" />
+                  Tôi đồng ý điều khoản dịch vụ của Virava (WIWI).
+                </label>
+                <button className="btn-primary" disabled={pending || !terms} onClick={() => act(() => connectViravaAction(terms), "Đã kết nối Virava.")}>
+                  {pending ? "Đang kết nối…" : "Kết nối Virava"}
+                </button>
+              </>
+            )}
+          </section>
+          {data.connected && <ViravaTopup onPaid={() => router.refresh()} />}
+        </div>
 
         <section className="card space-y-3">
           <h2 className="font-bold">Lịch và giới hạn</h2>

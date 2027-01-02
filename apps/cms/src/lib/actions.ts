@@ -11,6 +11,7 @@ import type {
   PostUpsertInput,
   ViravaConfig,
   ViravaTopicInput,
+  ViravaTopup,
   PrintAreaInput,
   ProductPriceBulkInput,
   ProductUpsertInput,
@@ -318,6 +319,19 @@ export async function addStarterTopicsAction() {
 export async function viravaTopicAction(id: string, what: "write" | "retry" | "cancel" | "delete") {
   const key = encodeURIComponent(id);
   return what === "delete" ? virava(`/topics/${key}`, "DELETE") : virava(`/topics/${key}/${what}`, "POST");
+}
+
+type TopupResult = { ok: true; topup: ViravaTopup } | { ok: false; error: string };
+async function topup(path: string, init?: RequestInit): Promise<TopupResult> {
+  let value: ViravaTopup | undefined;
+  const r = await run(async () => void (value = await adminFetch<ViravaTopup>(`/virava/topups${path}`, init)), [], false);
+  return r.ok ? { ok: true, topup: value! } : r;
+}
+export async function createTopupAction(amount: number) {
+  return topup("", { method: "POST", body: JSON.stringify({ amount }) });
+}
+export async function getTopupAction(code: string) {
+  return topup(`/${encodeURIComponent(code)}`);
 }
 
 /* ---------- Lead ---------- */

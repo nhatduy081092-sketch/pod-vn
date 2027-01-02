@@ -1,7 +1,8 @@
 import { prisma, type Prisma } from "@pod/db";
-import { viravaConfigSchema, type ViravaConfig } from "@pod/shared";
+import { viravaConfigSchema, type ViravaConfig, type ViravaTopup } from "@pod/shared";
 import { listPages } from "../lib/pages";
 import { getLanding } from "../lib/settings";
+import { randomUUID } from "node:crypto";
 import { pkce, randomToken, safeEqual, seal, sha256, signedHeaders, unseal, type Credentials } from "./protocol";
 
 const BASE = (process.env.VIRAVA_REMOTE_BASE?.trim() || "https://content.wiwi.vn").replace(/\/$/, "");
@@ -25,6 +26,7 @@ const MESSAGES: Record<string, string> = {
   DAILY_LIMIT: "Đã chạm hạn mức credit trong ngày trên Virava.",
   BUDGET_EXCEEDED: "Trần credit mỗi bài thấp hơn mức Virava cần.",
   CIRCUIT_OPEN: "Virava đang tạm dừng nhận bài mới.",
+  TOPUP_PAUSED: "Virava đang tạm dừng nhận đơn nạp mới. Nếu bạn đã chuyển khoản cho đơn trước, credit vẫn được cộng.",
   PRICING_UNAVAILABLE: "Bảng giá Virava chưa sẵn sàng.",
   RESULT_EXPIRED: "Bài đã hết hạn lưu trên Virava.",
   AI_SAFETY_BLOCKED: "Virava từ chối chủ đề này theo chính sách nội dung.",
@@ -107,6 +109,43 @@ export async function worstCredit(imageCount: number): Promise<number> {
   const e = await cached<Estimate>("/v1/pricing/estimate", 5 * 60_000);
   return Math.ceil(Number(e.worst_credit_by_images?.[String(imageCount)] ?? (imageCount ? e.worst_credit_with_images : e.worst_credit_no_images)) || 0);
 }
+
+/* ---------- Nạp credit: chủ shop tự chuyển khoản theo mã QR của Virava ---------- */
+type RemoteTopup = {
+  order_code?: string;
+  amount_vnd?: number;
+  credit?: number;
+  status?: string;
+  expires_at?: string;
+  server_time?: string;
+  transfer_content?: string;
+  paid_credit?: number | null;
+  qr_url?: string | null;
+  bank?: string;
+  account?: string;
+  account_name?: string;
+};
+function toTopup(r: RemoteTopup): ViravaTopup {
+  if (!r.order_code) throw new ViravaError(502, "INTERNAL");
+  const status = r.status === "PAID" || r.status === "PENDING" ? r.status : "EXPIRED";
+  // số dư và trạng thái ví đang nhớ tạm 60 giây, tiền vào thì phải đọc lại ngay
+  if (status === "PAID") cache.clear();
+  const left = (Date.parse(r.expires_at ?? "") - (Date.parse(r.server_time ?? "") || Date.now())) / 1000;
+  return {
+    code: r.order_code,
+    amount: Number(r.amount_vnd) || 0,
+    credit: Number((status === "PAID" ? r.paid_credit : null) ?? r.credit) || 0,
+    status,
+    secondsLeft: Math.max(0, Math.floor(left) || 0),
+    content: r.transfer_content ?? "",
+    bank: r.bank ?? "",
+    account: r.account ?? "",
+    accountName: r.account_name ?? "",
+    qrUrl: r.qr_url?.startsWith("https://") ? r.qr_url : null,
+  };
+}
+export const createTopup = async (amount: number) => toTopup(await call<RemoteTopup>("POST", "/v1/topups", { amount_vnd: amount }, randomUUID()));
+export const getTopup = async (code: string) => toTopup(await call<RemoteTopup>("GET", `/v1/topups/${encodeURIComponent(code)}`));
 
 /** Tải ảnh của bài: chỉ từ máy chủ Virava, đúng mã sha256, tối đa 10MB */
 export async function downloadAsset(url: string, expected: string): Promise<Buffer> {

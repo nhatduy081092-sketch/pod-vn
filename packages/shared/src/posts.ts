@@ -55,6 +55,31 @@ export const viravaTopicSchema = z.object({
 });
 export type ViravaTopicInput = z.input<typeof viravaTopicSchema>;
 
+/** Nạp credit Virava: 100đ = 1 credit. Mức tối thiểu theo chính sách của Virava, mức tối đa để tránh gõ nhầm số 0 */
+export const TOPUP_MIN_VND = 50_000;
+export const TOPUP_MAX_VND = 5_000_000;
+export const viravaTopupSchema = z.object({
+  amount: z
+    .number({ invalid_type_error: "Nhập số tiền" })
+    .int("Nhập số tiền chẵn")
+    .min(TOPUP_MIN_VND, "Nạp ít nhất 50.000đ")
+    .max(TOPUP_MAX_VND, "Mỗi lần nạp tối đa 5.000.000đ")
+    .multipleOf(1000, "Nhập số tiền tròn nghìn"),
+});
+export type ViravaTopup = {
+  code: string;
+  amount: number;
+  credit: number;
+  status: "PENDING" | "PAID" | "EXPIRED";
+  /** số giây còn lại của mã QR, tính theo đồng hồ máy chủ Virava */
+  secondsLeft: number;
+  content: string;
+  bank: string;
+  account: string;
+  accountName: string;
+  qrUrl: string | null;
+};
+
 const VN_OFFSET = 7 * 3600_000; // Việt Nam không đổi giờ mùa
 /** Giờ đăng gần nhất sau `now` theo lịch tuần (giờ Việt Nam) */
 export function nextPostSlot(cfg: Pick<ViravaConfig, "days" | "hour">, now = new Date()): Date | null {
